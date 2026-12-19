@@ -7,8 +7,8 @@ function buildArm(T) {
   camera.position.set(-4,3,12)
   camera.lookAt(0,0,0)
   const material = (color,metalness=.35)=>new T.MeshStandardMaterial({color,metalness,roughness:.38})
-  const silver=material(0xff5204), dark=material(0x141414), black=material(0x080808)
-  const orange=material(0xff4800,.12), steel=material(0x767a81)
+  const silver=material(0xe0e6ed), dark=material(0x141414), black=material(0x080808)
+  const orange=material(0xffa308,.12), steel=material(0x767a81)
   function group(parent,x=0,y=0,z=0){
     const g=new T.Group()
     g.position.set(x,y,z)
@@ -30,23 +30,26 @@ function buildArm(T) {
   function joint(g,x,y,r){
     const hub=group(g,x,y)
     hub.rotation.x=Math.PI/2
-    cylinder(hub,dark,0,0,0,r,1.85*r)
+    cylinder(hub,silver,0,0,0,r,1.85*r)
     for(const side of [-1,1]){
       const cap=group(hub)
       cap.scale.y=side
-      for(const [m,h,rad] of [[silver,.91,.98],[black,1.04,.82],[orange,1.14,.72],[dark,1.21,.55],[steel,1.28,.28],[black,1.35,.19]]){
+      for(const [m,h,rad] of [[silver,.91,.98],[steel,1.04,.83],[orange,1.10,.77],[silver,1.17,.71],[steel,1.23,.26],[dark,1.31,.17]]){
         cylinder(cap,m,0,r*h,0,r*rad,.15*r)
       }
       for(let a=0;a<6.28;a+=Math.PI/4)
-        cylinder(cap,steel,.44*r*Math.sin(a),1.31*r,.44*r*Math.cos(a),.045*r,.06*r)
+        cylinder(cap,dark,.55*r*Math.sin(a),1.25*r,.55*r*Math.cos(a),.045*r,.06*r)
     }
   }
   function link(g,x,y,dx,dy,r){
     const shaft=group(g,x,y)
     shaft.rotation.z=-Math.atan2(dx,dy)
     const l=Math.hypot(dx,dy)
-    cylinder(shaft,silver,0,l/2,0,r,l,r*.77)
-    for(const [m,t,h] of [[dark,.19,.16],[orange,.24,.09],[dark,.8,.09]])
+    // Enclosed cast link with an internal harness path between joint axes.
+    const profile=[[.86,0],[1,.08],[1,.23],[.94,.34],[.8,.74],[.79,.91],[.71,1]]
+    const shell=profile.map(([radius,t])=>new T.Vector2(radius*r,l*t))
+    mesh(shaft,new T.LatheGeometry(shell,56),silver,0,0,0)
+    for(const [m,t,h] of [[dark,.19,.07],[orange,.22,.05],[steel,.8,.045]])
       cylinder(shaft,m,0,l*t,0,r*(1.04-.23*t),h)
     for(const s of [-1,1]){
       box(shaft,steel,0,l*.52,s*r*.82,r*.88,l*.46,.065)
@@ -54,16 +57,18 @@ function buildArm(T) {
       for(let i=0;i<5;i++) box(shaft,black,0,l*.6+i*.065,s*r,r*.49,.032,.02)
     }
   }
-  const hoses=[]
-  function cable(g,points,r,m){
-    const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
-    const tube=mesh(g,new T.TubeGeometry(curve,60,r,10),m,0,0,0)
-    hoses.push({curve,tube,r,rest:curve.points.map(pt=>pt.clone())})
-  }
   const base=group(scene,.55,-2.25)
   for(const [m,y,r,h,top] of [[black,0,1.04,.14],[steel,.1,1,.09],[dark,.23,.9,.22,.79],[orange,.37,.79,.07],[black,.47,.78,.12],[silver,.71,.73,.39,.55]])
     cylinder(base,m,0,y,0,r,h,top)
   for(let i=0;i<12;i++)cylinder(base,black,.92*Math.cos(i*.524),.17,.92*Math.sin(i*.524),.045,.06)
+  // Rear service connection at the fixed side of the arm.
+  box(base,steel,0,.42,-.76,.65,.28,.12)
+  for(const x of [-.2,0,.2]){
+    const socket=group(base,x,.42,-.84)
+    socket.rotation.x=-Math.PI/2
+    cylinder(socket,dark,0,0,0,.078,.07)
+    cylinder(socket,black,0,.04,0,.052,.02)
+  }
   const arm=group(base,0,1)
   joint(arm,0,0,.55)
   link(arm,0,0,.84,2.83,.435)
@@ -72,10 +77,6 @@ function buildArm(T) {
   const lower=group(forearm,-.84,-2.83)
   link(lower,.84,2.83,-2.72,-.77,.35)
   joint(lower,-1.88,2.06,.365)
-  for(const z of [-.17,.04,.22]){
-    cable(arm,[[.35,0,z],[.98,.65,z],[1.51,2.95,z],[.92,3.54,z],[-.42,3.18,z],[-1.45,2.45,z]],.063,black)
-  }
-  cable(arm,[[.4,.2,.24],[1.13,.92,.24],[1.63,3,.24],[.85,3.63,.24],[-.75,2.9,.24]],.032,orange)
   const wrist=group(lower,-1.88,2.06)
   wrist.rotation.z=-.48
   cylinder(wrist,silver,0,-.41,0,.26,.54,.3)
@@ -91,7 +92,7 @@ function buildArm(T) {
     box(finger,orange,-s*.15,-.61,0,.05,.15,.2)
   }
   scene.add(new T.HemisphereLight(0xffffff,0x686880,1.45))
-  for(const [x,y,z,color,power] of [[-4,6,3,0xffffff,3],[3,2,-3,0xff9152,4],[4,1,2,0xb9d5ff,1.2]]){
+  for(const [x,y,z,color,power] of [[-4,6,3,0xffffff,3],[3,2,-3,0xffba65,4],[4,1,2,0xb9d5ff,1.2]]){
     const light=new T.DirectionalLight(color,power)
     light.position.set(x,y,z)
     scene.add(light)
@@ -129,7 +130,7 @@ function buildArm(T) {
   for(const x of [-.74,.74])box(mount,orange,x,-.6,.57,.06,1.1,.02)
   const handle=group(scene)
   const chrome=material(0xb9babe,.87)
-  const lamp=new T.MeshBasicMaterial({color:0xff5511})
+  const lamp=new T.MeshBasicMaterial({color:0xffad21})
   cylinder(handle,chrome,0,-.12,0,.105,.42)
   cylinder(handle,dark,0,.095,0,.14,.07)
   cylinder(handle,lamp,0,-.14,0,.11,.06)
@@ -143,7 +144,7 @@ function buildArm(T) {
     const v=Math.max(0,Math.min(1,(t-a)/(b-a)))
     return v*v*(3-2*v)
   }
-  let lastBend,spin=0,lean=0
+  let spin=0,lean=0
   // Solve the two rigid links in the shoulder plane, keeping the tool vertical.
   const upperLength=Math.hypot(.84,2.83), lowerLength=Math.hypot(2.72,.77)
   const restUpper=Math.atan2(2.83,.84)
@@ -160,22 +161,9 @@ function buildArm(T) {
     const spread=.31+.13*reach-.159*closed
     fingers[0].position.x=-spread
     fingers[1].position.x=spread
-    if(lastBend===forearm.rotation.z)return
-    lastBend=forearm.rotation.z
-    // Reroute the service loops around the moving elbow.
-    for(const {curve,tube,r,rest} of hoses){
-      for(let i=3;i<rest.length;i++){
-        const pt=curve.points[i].copy(rest[i])
-        const a=lastBend*(i===3?.45:1)
-        const dx=pt.x-.84,dy=pt.y-2.83
-        pt.x=.84+dx*Math.cos(a)-dy*Math.sin(a)
-        pt.y=2.83+dx*Math.sin(a)+dy*Math.cos(a)
-      }
-      tube.geometry.dispose()
-      tube.geometry=new T.TubeGeometry(curve,60,r,10)
-    }
   }
   let width,height,unit,top,range
+  let previousProgress=-1
   function draw(){
     const target=views[view]+angle
     const ease=reduced.matches||progress>=.26?1:.15
@@ -189,7 +177,7 @@ function buildArm(T) {
     const gripY=-2.08+3.25*lift
     const panel=.9-.52*lift
     const center=top*(1-align)+(panel*height+(gripY-.46)*scale)*align
-    base.rotation.y=spin*(1-align)
+    base.rotation.y=Math.atan2(Math.sin(spin),Math.cos(spin))*(1-align)
     camera.position.set(-4*(1-align),3*(1-align),12)
     camera.lookAt(0,0,0)
     camera.left=-width/(2*scale)
@@ -202,7 +190,7 @@ function buildArm(T) {
     mount.scale.y=align
     handle.visible=progress>.05
     handle.position.set(-1.48,gripY-(1-align)*5,0)
-    lamp.color.setHex(closed>.93?0x63ff9a:0xff5511)
+    lamp.color.setHex(closed>.93?0x63ff9a:0xffad21)
     renderer.render(scene,camera)
     frame=Math.abs(target-spin)+Math.abs(tilt-lean)>.001 ? requestAnimationFrame(draw):0
   }
@@ -212,11 +200,19 @@ function buildArm(T) {
     height=stage.clientHeight
     unit=figure.clientWidth/6
     top=figure.offsetTop
+    canvas.style.top=-top+"px"
+    canvas.style.left=-figure.offsetLeft+"px"
+    previousProgress=-1
     range=hero.offsetHeight-height
     const factor=Math.min(1.6,2200/width,1900/height)
     renderer.setSize(width*factor,height*factor,false)
     scrollScene()
   }
+  const replica=base.clone(true)
+  replica.traverse(obj=>{if(obj.isMesh){
+    obj.geometry=obj.geometry.clone()
+    obj.material=obj.material.clone()
+  }})
   hero.classList.add('rigged')
   canvas.style.background='none'
   new ResizeObserver(measure).observe(stage)
@@ -253,35 +249,34 @@ function buildArm(T) {
   function scrollScene(){
     const y=Math.min(range,Math.max(0,scrollY))
     progress=range>0?y/range:0
+    if(progress===previousProgress)return
+    previousProgress=progress
     const align=smooth(0,.26,progress)
     const lift=smooth(.47,.98,progress)
     const panel=1-.10*align-.52*lift
     // At the end of travel the section meets its normal document position.
     const shift=range?y-range+(panel-.38)*height:0
-    projects.style.transform=progress<1 && range?'translateY('+shift+'px)':''
+    projects.firstElementChild.style.transform=progress<1 && range?'translateY('+shift+'px)':''
     title.style.transform='translateY('+(-20*align)+'%)'
     title.style.opacity=1-align*.92
     stage.style.setProperty('--fade',1-align)
     stage.classList.toggle('working',progress>.12)
+    if((progress>=.46)!==stage.classList.contains('gripped'))tick(145)
+    stage.classList.toggle('gripped',progress>=.46)
     stage.dataset.phase=progress<.39?'Approach':progress<.47?'Clamping':progress<.98?'Lifting':'Locked'
     update()
   }
-  // Fragment navigation must target the resting panel, not its animated bounds.
-  document.querySelectorAll('a[href="#projects"]').forEach(link=>{
-    link.addEventListener('click',event=>{
-      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
-      event.preventDefault()
-      history.pushState(null,'','#projects')
-      scrollTo(0,projects.offsetTop)
-    })
-  })
   addEventListener('scroll',scrollScene,{passive:true})
   addEventListener('resize',measure)
   reduced.addEventListener('change',measure)
   measure()
+  setupExhibits(T,replica,env)
 }
 try { buildArm(window.THREE) }
-catch { document.querySelector('figure canvas').style.cursor='default' }
+catch(error){
+  console.warn('3D preview unavailable',error)
+  document.querySelector('figure canvas').style.cursor='default'
+}
 
 // An illustrative network for the graph project.
 const graph=document.querySelector('#graph')

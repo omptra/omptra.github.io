@@ -7,21 +7,23 @@
 <meta name="description" content="Om Patra, third-year Robotics and AI student. Explore my six-axis arm controller, FrameSearch and PharmGraph.">
 <link rel="stylesheet" href="style.css">
 <script defer src="assets/three.min.js"></script>
+<script defer src="factory.js"></script>
 <script defer src="script.js"></script>
+<script defer src="servo.js"></script>
 </head>
 <body id="home">
 <main>
 <section class="hero">
 <div class="stage">
 <header><a class="brand" href="#home" aria-label="Om Patra home"><i></i> OP</a>
-<nav><a href="#projects">Work</a><a href="#about">About</a><a href="#credentials">Credentials</a></nav>
-<a href="Om-Patra-CV.pdf" download>Download CV ↧</a></header>
+<nav aria-label="Main"><a href="#projects">Work</a><a href="#about">Notebook</a><a href="#skills">Skills</a><a href="#credentials">Credentials</a></nav>
+<button id="sound" aria-pressed="false">▥ Sound off</button><a href="Om-Patra-CV.pdf" download>Download CV ↧</a></header>
 <div class="title"><h1><svg preserveAspectRatio="none" viewBox="0 0 1000 220" role="img" aria-label="Om Patra"><text x="0" y="210" textLength="998" lengthAdjust="spacingAndGlyphs">OM PATRA</text></svg></h1></div>
 <div class="ticks"></div>
 <figure>
 <canvas aria-label="Interactive industrial robotic arm illustration"></canvas>
 </figure>
-<div class="intro"><small>Portfolio / 2026</small><h2>Robotics &amp; AI<br>Engineering<br>Student<span>.</span></h2>
+<div class="intro"><small>Fab 01 / 2026</small><h2>Robotics &amp; AI<br>Engineering<br>Student<span>.</span></h2>
 <p>Third year · B.E.</p></div>
 <div class="controls" hidden>
 <small>Fig. 01 / 6-axis arm</small>
@@ -30,19 +32,59 @@
 <div class="dock"><a href="#projects">↓ &nbsp; Selected work</a><small>↔ Drag to rotate · Scroll to lift ↓</small><a href="#contact">Get in touch ↗</a></div>
 </div>
 </section>
-<section id="projects"><small>01 / Portfolio</small><h2>Selected projects</h2>
+<div id="projects"><section class="panel"><small>01 / Wafer stage</small><h2>Selected projects</h2>
+<div class="workstation">
+<div class="turntable" hidden><canvas id="bench" aria-label="Rotating project model"></canvas><small>↔ Drag to inspect · Double-tap to spin</small></div>
+<div class="spec"><div class="selector" hidden><button aria-label="Previous project">←</button><output aria-live="polite">01 / 03</output><button aria-label="Next project">→</button></div>
 <article><img src="assets/arm.webp" alt="Concept render of an industrial arm"><div><small>Embedded systems</small><h3>Six-axis robotic arm</h3><p>I programmed an Arduino Uno to move six servos smoothly between target positions. A PCA9685 board drives the servos, with software limits on joint travel.</p><code>C++ · Arduino · PWM</code></div><a href="https://github.com/omptra/robot_arm_control">View code ↗</a></article>
 <article><div><small>Computer vision</small><h3>FrameSearch</h3><p>Find eyewear from a photo or a description, refine the results in conversation and inspect frames in 3D. I built it to compare keyword, semantic and visual search on the same catalogue.</p><code>Python · Image retrieval · 3D</code></div><img loading="lazy" src="assets/framesearch.webp" alt="FrameSearch catalogue search with blue glasses and selectable frame colours"><a href="https://github.com/omptra/FrameSearch">View code ↗</a></article>
 <article><canvas id="graph" aria-label="Illustration of a connected graph"></canvas><div><small>Knowledge graphs</small><h3>PharmGraph</h3><p>I connected AI agents to a Neo4j graph of more than 191,000 drug interactions so they can trace relationships across 1,701 generic drugs.</p><code>Python · Neo4j · MCP</code></div><a href="https://github.com/omptra/pharmgraph-mcp">View code ↗</a></article>
+</div></div></section></div>
+<section id="about"><small>02 / About me</small><h2>Field notes</h2>
+<div class="book">
+<div class="blueprint"><small>OP — DESIGN STUDY / 01</small>
+<svg viewBox="0 0 320 280" aria-label="Sketch of a robot arm" role="img" fill="none" stroke="currentColor" stroke-width="2">
+<path stroke-dasharray="4 6" d="M15 231H304M50 30V260M240 23V270M20 92H300M12 55H298"/>
+<path d="M172 251v-13h100v13zM188 238l12-27h43l14 27M205 181l22-107m28 5-20 108M218 48L80 85l6 21 141-30M55 107l-14 40 29 10 10-43M43 148l-17 20 9 21M68 157l2 25-18 13"/>
+<circle cx="240" cy="55" r="26"/><circle cx="240" cy="55" r="13"/><circle cx="72" cy="96" r="18"/><circle cx="220" cy="207" r="32"/><circle cx="220" cy="207" r="17"/>
+<path d="M120 180a98 98 0 0 1 58-65l-18-3m18 3-9 16M282 55v150m-7-145 7-5 7 5m0 140-7 5-7-5"/>
+</svg><small>6 DOF / Joint travel</small></div>
+<div class="notes"><div><small>01 / Introduction</small><h3>Hi, I'm Om.</h3><p>I'm in my third year of a B.E. in Robotics and Artificial Intelligence. I like working on both sides of the USB cable, from Python on my laptop to C++ on a microcontroller.</p></div>
+<div hidden><small>02 / Motion</small><h3>Between poses</h3><p>A robotic arm needs more than a list of angles. In my arm controller, I interpolate between targets to smooth the motion and limit the travel of each joint.</p></div>
+<div hidden><small>03 / Search</small><h3>Beyond keywords</h3><p>How do you find a pair of glasses when you don't know the name of the shape? That's the problem I explored with FrameSearch. You can start with a photo and refine the search in words.</p></div>
+<div class="pager"><button aria-label="Previous note">←</button><output>01 / 03</output><button aria-label="Next note">→</button></div></div></div>
 </section>
-<section id="about"><small>02 / About</small><h2>Background</h2><p>I'm in my third year of a B.E. in Robotics and Artificial Intelligence. I like working across hardware and software, from tuning servo motion to running language models on my own machine.</p><p>My toolkit includes Python, C++, Arduino, ROS, Docker, LangChain and JavaScript.</p></section>
-<section id="credentials"><small>03 / Education &amp; experience</small><h2>Credentials</h2>
+<section id="skills"><small>03 / Hardware lab</small><h2>Inside the MG996R</h2>
+<div class="lab">
+<div class="viewer">
+<div class="modes" role="group" aria-label="Servo view">
+<button id="explode" aria-pressed="false">Explode</button>
+<button id="operate" aria-pressed="true">Operate</button>
+<button id="xray" aria-pressed="false">X-Ray</button>
+<button id="reset" aria-label="Reset view" title="Reset view">↺</button></div>
+<div class="board"><canvas id="servo" tabindex="0" aria-label="Interactive MG996R servo. Drag or use arrow keys to rotate."></canvas><div class="parts" hidden></div></div>
+<div class="sliderLabel"><label for="split">Output angle</label><button id="sweep" aria-pressed="false">▶ Sweep</button><output id="percent" for="split">0°</output></div>
+<input type="range" id="split" min="-60" max="60" value="0">
+<div id="readout"></div>
+</div>
+<div class="inspector">
+<small id="partNumber"></small>
+<div class="pick"><select id="component" aria-label="Inspect a component"></select><button aria-label="Previous component">←</button><button aria-label="Next component">→</button></div>
+<div aria-live="polite"><h3 id="partName"></h3><p id="purpose"></p><dl id="specs"></dl></div>
+<a href="https://towerpro.com.tw/product/mg996r/" target="_blank" rel="noopener">TowerPro specifications ↗</a>
+</div></div>
+<p id="hint">Drag to rotate. Hover or tap to inspect. Use X-Ray to watch the gears move, or Explode to separate the parts. Internal geometry, ratios and motion are illustrative.</p>
+<div class="toolkit"><h3>Hardware</h3><p>Arduino, microcontrollers, PWM servo control</p><h3>Software</h3><p>Python, C++, JavaScript, ROS, Docker</p><h3>AI systems</h3><p>LangChain, local language models, visual search, Neo4j</p></div></section>
+<section id="credentials"><small>04 / Records</small><h2>Credentials</h2>
 <a href="https://www.linkedin.com/in/omptra/details/certifications/">AWS Artificial Intelligence Practitioner Learning Plan <em>AWS · Sep 2026 ↗</em></a>
 <a href="https://www.linkedin.com/in/omptra/details/certifications/">Internship Appreciation Letter <em>Techobytes Technologies · Jun 2026 ↗</em></a>
 <a href="https://www.coursera.org/account/accomplishments/specialization/P9E4NK3UNSMR">Machine Learning <em>Stanford University · Coursera ↗</em></a>
 <a href="https://www.coursera.org/account/accomplishments/verify/EY3CCWX9GFW3">Cloud Security Labs <em>Google · Coursera ↗</em></a>
 </section>
 </main>
-<footer id="contact"><small>04 / Contact</small><h2>Get in touch<span>.</span></h2>
-<div class="buttons"><a class="primary" href="https://www.linkedin.com/in/omptra/">LinkedIn ↗</a><a href="https://github.com/omptra">GitHub ↗</a></div></footer>
+<footer id="contact"><small>05 / Contact</small><h2>Get in touch<span>.</span></h2>
+<div class="terminal"><small>● OP–01 / Communication terminal</small><pre aria-live="polite">Ready. Type help for commands.</pre>
+<form><label for="command">om@fab:~$ </label><input id="command" autocomplete="off" spellcheck="false" maxlength="50"><button>Enter ↵</button></form>
+<div class="buttons"><a class="primary" href="https://www.linkedin.com/in/omptra/">LinkedIn ↗</a><a href="https://github.com/omptra">GitHub ↗</a><a href="Om-Patra-CV.pdf" download>CV ↓</a></div></div></footer>
+<div class="rail" hidden><a href="#home">↑</a><a href="#projects">Work</a><a href="#about">Notes</a><a href="#skills">Skills</a><a href="#credentials">Files</a><a href="#contact">Contact</a></div>
 </body></html>
