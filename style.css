@@ -9,7 +9,7 @@ button{font:inherit;background:none;border:none;padding:0}
 a:hover,span,article small,footer small{color:var(--orange)}
 .hero{height:155svh;color:var(--ink);background:#e5e4de}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#faf9f5 0,#deddd7 90%)}
-header,nav,.brand,.dock,.controls div,.buttons,#credentials a{display:flex;align-items:center;justify-content:space-between}
+header,nav,.brand,.dock,.buttons,#credentials a{display:flex;align-items:center;justify-content:space-between}
 header,.dock{position:absolute;inset:0 3.5% auto;height:9%;border-bottom:1px solid #16161566;z-index:4;font-weight:700}
 header a:last-child{font-size:15px}
 .brand{font:bold 28px Space;gap:9px;letter-spacing:-2px}
@@ -22,17 +22,11 @@ figure{position:absolute;top:54%;left:50%;width:min(84svh,65vw);aspect-ratio:1;t
 figure:before{content:"";position:absolute;bottom:2%;left:24%;width:62%;height:11%;background:radial-gradient(ellipse,#100b0699,transparent 67%);filter:blur(6px)}
 figure canvas{position:relative;width:100%;height:100%;cursor:grab;touch-action:pan-y;background:center/contain no-repeat url(assets/arm.webp)}
 figure canvas:active{cursor:grabbing}
-.intro,.controls{position:absolute;bottom:16%;left:3.5%}
-small,output,code,#wire{font:12px monospace;letter-spacing:1px;text-transform:uppercase}
+.intro{position:absolute;bottom:16%;left:3.5%}
+small,output,code{font:12px monospace;letter-spacing:1px;text-transform:uppercase}
 .intro h2{font:650 clamp(28px,3.15vw,62px)/1.03 Space;letter-spacing:-.055em;margin:0;text-transform:none;max-width:7em;text-wrap:balance}
-.controls{left:auto;right:3.5%;text-align:right}
-.controls div{gap:15px;margin:17px 0}
-.controls div button{border:1px solid;border-radius:50%;width:44px;height:44px;font-size:24px}
-button:hover,#wire[aria-pressed=true]{background:var(--ink);color:white}
-#wire{border:1px solid;width:100%;padding:11px}
+button:hover{background:var(--ink);color:white}
 .dock{top:auto;bottom:0;height:9%;border:0;border-top:1px solid #16161566}
-.dock small{position:absolute;left:50%;transform:translateX(-50%)}
-.ticks{position:absolute;top:48%;right:3.5%;height:14%;width:15px;background:repeating-linear-gradient(#151515 0 1px,transparent 1px 9px)}
 section:not(.hero),footer{padding:8vw 5vw;border-top:1px solid #444}
 h2,h3{font:normal 10vw/1.1 Anton;text-transform:uppercase;margin:2vw 0 4vw}
 article{display:grid;grid-template-columns:1.15fr 1fr;gap:0 6vw;padding:5vw 0;border-top:1px solid #444;align-items:center}
@@ -50,18 +44,15 @@ footer span,footer small,footer a:hover{color:white}
 .buttons{justify-content:start;gap:32px;font-size:24px}
 @media(max-aspect-ratio:1/1){
 figure{width:min(88vw,70svh);top:46%}
-.intro,.controls{bottom:12%}
-.ticks{display:none}
+.intro{bottom:12%}
 }
 @media(max-width:760px){
-nav,.dock small{display:none}
+nav{display:none}
 .title{top:12%}
 svg{height:25vw}
 .intro h2{font-size:7vw;margin:10px 0}
 .intro p,.dock,header a:last-child{font-size:14px}
-small,output,#wire{font-size:10px}
-.controls div{gap:9px;margin:10px 0}
-.controls div button{width:36px;height:36px}
+small,output{font-size:10px}
 article{display:flex;flex-direction:column;align-items:start;padding:40px 0}
 article img,#graph{order:-1;margin-bottom:24px}
 h3{font-size:9vw}
@@ -73,7 +64,7 @@ section:not(.hero),footer{padding:60px 5vw}
 figure{width:min(98vw,50svh);top:43%}
 }
 @media(max-height:540px) and (orientation:landscape){
-header,.dock{height:12%}.title{top:15%}.intro h2{font-size:3vw}.intro p,.ticks{display:none}
+header,.dock{height:12%}.title{top:15%}.intro h2{font-size:3vw}.intro p{display:none}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.hero{height:100svh}}
 figure:before{bottom:5%;left:31%;width:55%;height:8%}
@@ -95,9 +86,8 @@ figure{width:min(78vw,54svh);top:47%}
 .rigged figure{transform:none;top:clamp(43svh,calc(30svh + 21vw),54svh);width:min(84svh,max(46svh,calc(20svh + 43vw)),98vw)}
 .rigged figure:before{left:-19%;bottom:55%}
 .rigged figure canvas{position:absolute;width:100vw;height:100svh;animation:none}
-.rigged :is(header,.controls,.dock,.intro,.ticks),.rigged figure:before{opacity:var(--fade,1)}
-.working :is(header,.controls,.dock,.intro){visibility:hidden}
-.hero:not(.rigged) .dock small{visibility:hidden}
+.rigged :is(header,.dock,.intro),.rigged figure:before{opacity:var(--fade,1)}
+.working :is(header,.dock,.intro){visibility:hidden}
 .working:after{content:"●  " attr(data-phase) "   /   AX–06";position:absolute;top:5%;left:4%;font:12px monospace;text-transform:uppercase;letter-spacing:2px}
 .panel{position:relative;background:#111}
 .panel:before{content:"";position:absolute;top:0;left:0;width:100%;height:12px;background:linear-gradient(#c6ccd1,#46515b 40%,#09131b 45%,#15242e 75%,#ffb332 80%);border-top:1px solid #151a1f}
@@ -112,13 +102,9 @@ figure{width:min(78vw,54svh);top:47%}
 body{background:#0b0d10;color:#ecebe4}
 .stage{background:linear-gradient(#030609a9,#03070933 43%,#06080998 74%,#030608dc),url(assets/fab.webp) center/cover;color:#f3f1e9}
 header,.dock{border-color:#fff5}
-nav{left:46%}
-#sound{margin-left:auto;margin-right:26px;font:12px monospace;text-transform:uppercase;letter-spacing:1px;color:#ffd685}
-button:hover,#wire[aria-pressed=true]{background:var(--orange);color:#111}
+button:hover{background:var(--orange);color:#111}
 .title{filter:drop-shadow(0 4px 24px #0006)}
-.intro,.controls,.working:after{text-shadow:0 2px 8px #000}
-.controls button{background:#070809a8}
-.ticks{filter:invert(1)}
+.intro,.working:after{text-shadow:0 2px 8px #000}
 .rail{position:fixed;right:8px;top:50%;transform:translateY(-50%);padding:4px;writing-mode:vertical-rl;z-index:6;background:#121419ed;box-shadow:0 8px 28px #0009;border:1px solid #62656a;display:flex;backdrop-filter:blur(14px);border-radius:7px}
 .rail a{padding:12px 7px;font:12px monospace}.rail a:first-child{writing-mode:horizontal-tb;text-align:center}
 .rail a:first-child{background:var(--orange);color:#111}
@@ -155,7 +141,6 @@ footer{color:white;background:linear-gradient(#040606b0,#0b0c0e65),url(assets/fa
 .buttons{margin-top:32px;font-size:18px}
 @media(max-width:1000px){nav{display:none}}
 @media(max-width:760px){
-#sound{font-size:10px;margin-right:14px}
 .rail{writing-mode:horizontal-tb;top:0;right:auto;left:50%;transform:translateX(-50%);border-radius:0 0 8px 8px}
 .rail a{padding:9px 7px;font-size:11px}
 :root{scroll-padding-top:45px}
@@ -273,4 +258,23 @@ section.panel{padding-top:5vw}
   .intro h2{font-size:min(5.95vw,4svh);max-width:6.8em}
   #contact .buttons{display:block}
   #contact .buttons a{display:block;border-top:0;padding:18px 0}
+}
+
+#sound{float:right;font:12px monospace;color:#ddd;padding:6px}
+#sound:hover{color:#111}
+.rigged figure{width:min(91svh,max(53svh,calc(27svh + 43vw)),108vw);top:clamp(46svh,calc(31svh + 21vw),53svh)}
+.rigged figure canvas:focus-visible{outline:2px solid var(--orange);outline-offset:-4px}
+.intro{pointer-events:none}
+@media(max-aspect-ratio:1/1){
+  .intro{bottom:13%;width:100%;left:0;text-align:center}
+  .intro h2{max-width:none;font-size:min(6.4vw,4svh);margin:0}
+  .rigged figure{width:min(72svh,108vw);top:46%}
+}
+@media(max-width:760px){
+  header,.dock{left:5%;right:5%;border:none}
+  .brand{font-size:22px}
+}
+@media(max-aspect-ratio:3/5){
+  .rigged figure{width:min(68svh,114vw);top:48%}
+  .intro{bottom:16%}
 }

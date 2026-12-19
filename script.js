@@ -28,9 +28,9 @@ function buildName(T,renderer){
   const width=cursor-38
   name.children.forEach(glyph=>glyph.position.x-=width/2)
   renderer.autoClear=false
-  return (w,h,progress)=>{
+  return (w,h,motion)=>{
     renderer.clear()
-    const travel=T.MathUtils.smoothstep(progress,0,.57)
+    const travel=motion.travel
     if(travel===1)return
     camera.aspect=w/h
     camera.position.z=h/(2*Math.tan(Math.PI/9))
@@ -40,7 +40,7 @@ function buildName(T,renderer){
     name.scale.set(.95*w/width,height/718,height/710)
     name.rotation.set(.055+travel*.94,-.32*travel,.04*travel)
     name.position.set(-w*.11*travel,h*.38-height*.5+h*.24*travel,-h*.82*travel)
-    front.opacity=sides.opacity=1-T.MathUtils.smoothstep(progress,.04,.57)
+    front.opacity=sides.opacity=1-motion.fade
     renderer.render(scene,camera)
   }
 }
@@ -54,8 +54,8 @@ function buildArm(T) {
   camera.position.set(-4,3,12)
   camera.lookAt(0,0,0)
   const material = (color,metalness=.35)=>new T.MeshStandardMaterial({color,metalness,roughness:.38})
-  const silver=material(0xe0e6ed), dark=material(0x141414), black=material(0x080808)
-  const orange=material(0xffa308,.12), steel=material(0x767a81)
+  const enamel=material(0x1459ec), dark=material(0x141414), black=material(0x080808)
+  const trim=material(0xd0d8df,.12), steel=material(0x767a81)
   function group(parent,x=0,y=0,z=0){
     const g=new T.Group()
     g.position.set(x,y,z)
@@ -77,11 +77,11 @@ function buildArm(T) {
   function joint(g,x,y,r){
     const hub=group(g,x,y)
     hub.rotation.x=Math.PI/2
-    cylinder(hub,silver,0,0,0,r,1.85*r)
+    cylinder(hub,enamel,0,0,0,r,1.85*r)
     for(const side of [-1,1]){
       const cap=group(hub)
       cap.scale.y=side
-      for(const [m,h,rad] of [[silver,.91,.98],[steel,1.04,.83],[orange,1.10,.77],[silver,1.17,.71],[steel,1.23,.26],[dark,1.31,.17]]){
+      for(const [m,h,rad] of [[enamel,.91,.98],[steel,1.04,.83],[trim,1.10,.77],[dark,1.17,.71],[steel,1.23,.26],[dark,1.31,.17]]){
         cylinder(cap,m,0,r*h,0,r*rad,.15*r)
       }
       for(let a=0;a<6.28;a+=Math.PI/4)
@@ -95,8 +95,8 @@ function buildArm(T) {
     // Enclosed cast link with an internal harness path between joint axes.
     const profile=[[.86,0],[1,.08],[1,.23],[.94,.34],[.8,.74],[.79,.91],[.71,1]]
     const shell=profile.map(([radius,t])=>new T.Vector2(radius*r,l*t))
-    mesh(shaft,new T.LatheGeometry(shell,56),silver,0,0,0)
-    for(const [m,t,h] of [[dark,.19,.07],[orange,.22,.05],[steel,.8,.045]])
+    mesh(shaft,new T.LatheGeometry(shell,56),enamel,0,0,0)
+    for(const [m,t,h] of [[dark,.19,.07],[trim,.22,.05],[steel,.8,.045]])
       cylinder(shaft,m,0,l*t,0,r*(1.04-.23*t),h)
     for(const s of [-1,1]){
       box(shaft,steel,0,l*.52,s*r*.82,r*.88,l*.46,.065)
@@ -105,7 +105,7 @@ function buildArm(T) {
     }
   }
   const base=group(scene,.55,-2.25)
-  for(const [m,y,r,h,top] of [[black,0,1.04,.14],[steel,.1,1,.09],[dark,.23,.9,.22,.79],[orange,.37,.79,.07],[black,.47,.78,.12],[silver,.71,.73,.39,.55]])
+  for(const [m,y,r,h,top] of [[black,0,1.04,.14],[steel,.1,1,.09],[dark,.23,.9,.22,.79],[trim,.37,.79,.07],[black,.47,.78,.12],[enamel,.71,.73,.39,.55]])
     cylinder(base,m,0,y,0,r,h,top)
   for(let i=0;i<12;i++)cylinder(base,black,.92*Math.cos(i*.524),.17,.92*Math.sin(i*.524),.045,.06)
   // Rear service connection at the fixed side of the arm.
@@ -126,8 +126,8 @@ function buildArm(T) {
   joint(lower,-1.88,2.06,.365)
   const wrist=group(lower,-1.88,2.06)
   wrist.rotation.z=-.48
-  cylinder(wrist,silver,0,-.41,0,.26,.54,.3)
-  cylinder(wrist,orange,0,-.65,0,.28,.13)
+  cylinder(wrist,enamel,0,-.41,0,.26,.54,.3)
+  cylinder(wrist,trim,0,-.65,0,.28,.13)
   cylinder(wrist,dark,0,-.8,0,.31,.18)
   box(wrist,steel,0,-.95,0,.8,.16,.39)
   const fingers=[]
@@ -136,7 +136,7 @@ function buildArm(T) {
     fingers.push(finger)
     box(finger,dark,0,-.22,0,.135,.48,.25)
     box(finger,black,-s*.065,-.51,0,.13,.27,.22).rotation.z=-s*.4
-    box(finger,orange,-s*.15,-.61,0,.05,.15,.2)
+    box(finger,trim,-s*.15,-.61,0,.05,.15,.2)
   }
   scene.add(new T.HemisphereLight(0xffffff,0x686880,1.45))
   for(const [x,y,z,color,power] of [[-4,6,3,0xffffff,3],[3,2,-3,0xffba65,4],[4,1,2,0xb9d5ff,1.2]]){
@@ -157,7 +157,7 @@ function buildArm(T) {
   const env=new T.CanvasTexture(studio)
   env.mapping=T.EquirectangularReflectionMapping
   scene.environment=env
-  for(const m of [dark,steel,silver,black,orange]){
+  for(const m of [dark,steel,enamel,black,trim]){
     m.roughness=.22
     m.metalness=.62
     m.envMapIntensity=1.35
@@ -165,16 +165,24 @@ function buildArm(T) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const stage=document.querySelector('.stage')
   const drawName=buildName(T,renderer)
-  const controls=document.querySelector('.controls')
-  const views=[0,1.47,-1.13]
-  let view=0,angle=0,tilt=0,frame,start,progress=0
+  enamel.metalness=.3
+  enamel.roughness=.27
+  const entrance={offset:0}
+  const motion={align:0,reach:0,closed:0,lift:0,travel:0,fade:0}
+  // Seek the same timeline in both directions. The page and jaws share lift.
+  const sequence=anime.createTimeline({autoplay:false})
+  for(const [key,begin,end] of [
+    ['align',0,260],['reach',80,390],['closed',390,470],
+    ['lift',470,980],['travel',0,570],['fade',40,570]
+  ])sequence.add(motion,{[key]:[0,1],duration:end-begin,ease:'inOutSine'},begin)
+  let angle=0,tilt=0,frame,start,progress=0
   const projects=document.querySelector('#projects')
   const hero=stage.parentElement
   const figure=canvas.parentElement
   const mount=group(scene,.55,-2.32,0)
   box(mount,dark,0,-.6,0,1.83,1.2,1.1)
   box(mount,steel,0,-.04,0,2.14,.08,1.27)
-  for(const x of [-.74,.74])box(mount,orange,x,-.6,.57,.06,1.1,.02)
+  for(const x of [-.74,.74])box(mount,trim,x,-.6,.57,.06,1.1,.02)
   const handle=group(scene)
   const chrome=material(0xb9babe,.87)
   const lamp=new T.MeshBasicMaterial({color:0xffad21})
@@ -186,10 +194,6 @@ function buildArm(T) {
   for(const side of [-1,1]){
     cylinder(handle,chrome,side*.42,-.31,0,.05,.06)
     box(handle,lamp,side*.4,-.39,.23,.15,.035,.012)
-  }
-  const smooth=(a,b,t)=>{
-    const v=Math.max(0,Math.min(1,(t-a)/(b-a)))
-    return v*v*(3-2*v)
   }
   let spin=0,lean=0
   // Solve the two rigid links in the shoulder plane, keeping the tool vertical.
@@ -212,19 +216,16 @@ function buildArm(T) {
   let width,height,unit,top,range
   let previousProgress=-1
   function draw(){
-    const target=views[view]+angle
+    const target=angle
     const ease=reduced.matches||progress>=.26?1:.15
     spin+=(target-spin)*ease
     lean+=(tilt-lean)*ease
-    const align=smooth(0,.26,progress)
-    const reach=smooth(.08,.39,progress)
-    const closed=smooth(.39,.47,progress)
-    const lift=smooth(.47,.98,progress)
+    const {align,reach,closed,lift}=motion
     const scale=unit+(Math.min(height*.154,width*.204)-unit)*align
     const gripY=-2.08+3.25*lift
     const panel=.9-.52*lift
     const center=top*(1-align)+(panel*height+(gripY-.46)*scale)*align
-    base.rotation.y=Math.atan2(Math.sin(spin),Math.cos(spin))*(1-align)
+    base.rotation.y=Math.atan2(Math.sin(spin+entrance.offset),Math.cos(spin+entrance.offset))*(1-align)
     camera.position.set(-4*(1-align),3*(1-align),12)
     camera.lookAt(0,0,0)
     camera.left=-width/(2*scale)
@@ -238,7 +239,7 @@ function buildArm(T) {
     handle.visible=progress>.05
     handle.position.set(-1.48,gripY-(1-align)*5,0)
     lamp.color.setHex(closed>.93?0x63ff9a:0xffad21)
-    drawName(width,height,progress)
+    drawName(width,height,motion)
     renderer.clearDepth()
     renderer.render(scene,camera)
     frame=Math.abs(target-spin)+Math.abs(tilt-lean)>.001 ? requestAnimationFrame(draw):0
@@ -265,20 +266,11 @@ function buildArm(T) {
   hero.classList.add('rigged')
   canvas.style.background='none'
   new ResizeObserver(measure).observe(stage)
-  controls.hidden=false
-  function switchView(step){
-    view=(view+step+3)%3
-    angle=tilt=0
-    document.querySelector('output').textContent='0'+(view+1)+' / 03'
-    update()
-  }
-  document.querySelector('#prev').onclick=()=>switchView(-1)
-  document.querySelector('#next').onclick=()=>switchView(1)
-  const wire=document.querySelector('#wire')
-  wire.onclick=()=>{
-    const enabled=wire.getAttribute('aria-pressed')==='false'
-    wire.setAttribute('aria-pressed',enabled)
-    for(const m of [dark,steel,silver,black,orange])m.wireframe=enabled
+  canvas.tabIndex=0
+  canvas.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home'].includes(e.key)||progress>.12)return
+    e.preventDefault()
+    angle=e.key==='Home'?0:angle+(e.key==='ArrowRight' ? .25 : -.25)
     update()
   }
   canvas.onpointerdown=e=>{
@@ -300,8 +292,8 @@ function buildArm(T) {
     progress=range>0?y/range:0
     if(progress===previousProgress)return
     previousProgress=progress
-    const align=smooth(0,.26,progress)
-    const lift=smooth(.47,.98,progress)
+    sequence.seek(progress*1000)
+    const {align,lift}=motion
     const panel=1-.10*align-.52*lift
     // At the end of travel the section meets its normal document position.
     const shift=range?y-range+(panel-.38)*height:0
@@ -317,6 +309,12 @@ function buildArm(T) {
   addEventListener('resize',measure)
   reduced.addEventListener('change',measure)
   measure()
+  if(!reduced.matches&&scrollY===0){
+    entrance.offset=-.66
+    anime.animate(entrance,{offset:0,duration:1050,ease:'outCubic',onUpdate:()=>{
+      if(!progress)update()
+    }})
+  }
   setupExhibits(T,replica,env)
 }
 try { buildArm(window.THREE) }

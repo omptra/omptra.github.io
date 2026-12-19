@@ -6,6 +6,7 @@
 <title>Om Patra — Robotics & AI</title>
 <meta name="description" content="Om Patra, Robotics &amp; AI engineer. Explore my six-axis arm controller, FrameSearch and PharmGraph.">
 <link rel="stylesheet" href="style.css">
+<script defer src="assets/anime-5.1.0.min.js"></script>
 <script defer src="assets/three.min.js"></script>
 <script defer src="factory.js"></script>
 <script defer src="assets/name.js"></script>
@@ -18,21 +19,17 @@
 <div class="stage">
 <header><a class="brand" href="#home" aria-label="Om Patra home"><i></i> OP</a>
 <nav aria-label="Main"><a href="#projects">Work</a><a href="#about">Notebook</a><a href="#skills">Skills</a><a href="#credentials">Credentials</a></nav>
-<button id="sound" aria-pressed="false">▥ Sound off</button><a href="Om-Patra-CV.pdf" target="_blank" rel="noopener">View CV ↗</a></header>
+<a href="Om-Patra-CV.pdf" target="_blank" rel="noopener">View CV ↗</a></header>
 <div class="title"><h1><svg preserveAspectRatio="none" viewBox="0 0 1000 220" role="img" aria-label="Om Patra"><text x="0" y="210" textLength="998" lengthAdjust="spacingAndGlyphs">OM PATRA</text></svg></h1></div>
-<div class="ticks"></div>
+
 <figure>
-<canvas aria-label="Interactive industrial robotic arm illustration"></canvas>
+<canvas aria-label="Robotic arm. Drag or use left and right arrows to rotate. Home resets."></canvas>
 </figure>
 <div class="intro"><h2>Robotics&nbsp;&amp;&nbsp;AI engineer<span>.</span></h2></div>
-<div class="controls" hidden>
-<small>Fig. 01 / 6-axis arm</small>
-<div><button id="prev" aria-label="Previous camera angle">←</button><output>01 / 03</output><button id="next" aria-label="Next camera angle">→</button></div>
-<button id="wire" aria-pressed="false">◇ Wireframe</button></div>
-<div class="dock"><a href="#projects">↓ &nbsp; Selected work</a><small>↔ Drag to rotate · Scroll to lift ↓</small><a href="#contact">Get in touch ↗</a></div>
+<div class="dock"><a href="#projects">↓ &nbsp; Selected work</a><a href="#contact">Get in touch ↗</a></div>
 </div>
 </section>
-<div id="projects"><section class="panel"><small>01 / Wafer stage</small><h2>Selected projects</h2>
+<div id="projects"><section class="panel"><small>01 / Wafer stage</small><button id="sound" aria-pressed="false">▥ Sound off</button><h2>Selected projects</h2>
 <div class="workstation">
 <div class="turntable" hidden><canvas id="bench" aria-label="Rotating project model"></canvas><small>↔ Drag to inspect · Double-tap to spin</small></div>
 <div class="spec"><div class="selector" hidden><button aria-label="Previous project">←</button><output aria-live="polite">01 / 03</output><button aria-label="Next project">→</button></div>

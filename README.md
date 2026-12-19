@@ -4,9 +4,10 @@ Static portfolio for https://omptra.github.io. Open index.html directly or run
 `python -m http.server 8000` in this directory. No build step is required.
 
 The arm is a procedural Three.js illustration, with a static WebP fallback. Scrolling drives a two-link inverse kinematics solve, closes the gripper and lifts the projects section.
-Drag left or right, or use the camera arrows and wireframe toggle with the keyboard. Reduced
+Drag left or right, or focus the arm and use the keyboard arrows to rotate it. Reduced
 motion disables pointer tracking and scroll animation. Both CV links open the PDF in a new tab.
 
+Anime.js 5.1.0 controls the entrance and scroll sequence (assets/anime-LICENSE.md).
 Three.js and Space Grotesk are hosted locally. See assets/THREE-LICENSE and
 assets/OFL.txt. The FrameSearch preview comes from omptra/FrameSearch.
 
