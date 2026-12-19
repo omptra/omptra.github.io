@@ -259,3 +259,4 @@ section.panel{padding-top:5vw}
 #sweep[aria-pressed=true]{color:var(--orange);border-color:currentColor}
 #sweep:hover{color:#111}
 .modes button:not([aria-pressed=true]):hover{background:#373630;color:#fff}
+#allParts{position:absolute;top:10px;left:10px;background:#171b1f;border:1px solid #ffffff55;padding:8px 12px;font:13px monospace;color:#ffd387}

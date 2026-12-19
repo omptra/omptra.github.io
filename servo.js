@@ -16,7 +16,7 @@ const servoParts = [
 
 function servoInspector(){
   const select=one('#component'),tiles=one('.parts'),slider=one('#split')
-  let selected=3,draw=()=>{}
+  let selected=3,draw=()=>{},focusPart=()=>{}
   function inspect(index){
     selected=(index+servoParts.length)%servoParts.length
     const [label,name,description,...specs]=servoParts[selected]
@@ -37,20 +37,24 @@ function servoInspector(){
     Array.from(tiles.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
     draw()
   }
+  function choose(i){inspect(i);focusPart(selected)}
   servoParts.forEach(([label,name],i)=>{
     select.add(new Option(name,i))
     const button=document.createElement('button')
     button.textContent=label
     button.setAttribute('aria-label',name)
     button.onpointerenter=e=>{if(e.pointerType==='mouse')inspect(i)}
-    button.onclick=button.onfocus=()=>inspect(i)
+    button.onfocus=()=>inspect(i)
+    button.onclick=()=>choose(i)
     tiles.append(button)
   })
-  select.onchange=()=>inspect(select.selectedIndex)
-  all('.pick button').forEach((button,i)=>button.onclick=()=>inspect(selected+(i?1:-1)))
+  select.onchange=()=>choose(select.selectedIndex)
+  all('.pick button').forEach((button,i)=>button.onclick=()=>choose(selected+(i?1:-1)))
   inspect(3)
   try{
-    draw=buildServo(THREE,tiles,slider,inspect,()=>selected)
+    const model=buildServo(THREE,tiles,slider,inspect,()=>selected)
+    draw=model.draw
+    focusPart=model.focusPart
     draw()
   }catch(error){
     console.warn('Using the servo component list',error)
@@ -293,7 +297,11 @@ function buildServo(T,tiles,slider,inspect,current){
   const smooth=T.MathUtils.smoothstep,mix=T.MathUtils.lerp
   const rotations=[-64,16,-4,1]
   let w,h,drag,animation,angle=0,t=0,yaw=-.55,pitch=.48,mode='operate'
-  let ghost=false
+  let ghost=false,focused=-1
+  const back=one('#allParts')
+  const weights=pieces.map(()=>0)
+  const rotation=new T.Euler()
+  const centerView=vector(0,-10,150)
   function transparency(enabled){
     if(ghost===enabled)return
     ghost=enabled
@@ -319,6 +327,7 @@ function buildServo(T,tiles,slider,inspect,current){
     rotor.rotation.y=rad*256
     shafts.forEach((g,i)=>g.rotation.y=rad*rotations[i])
     lever.rotation.y=rad
+    const zoom=Math.max(...weights)
     pieces.forEach((g,i)=>{
       const {center,end,size}=geometry[i]
       const pos=center.clone()
@@ -331,9 +340,16 @@ function buildServo(T,tiles,slider,inspect,current){
       g.position.copy(pos).lerp(dest,spread)
       g.quaternion.copy(orient).slerp(end,spread)
       const fit=Math.min(cw*.8/size.x,(ch-28)*.85/size.y)
-      g.scale.setScalar(mix(scale,fit,smooth(t,.67,1)))
+      const normal=mix(scale,fit,smooth(t,.67,1))
+      const weight=weights[i]
+      const enlarged=Math.min(w*.78/size.length(),h*.78/size.length())
+      g.visible=zoom<1||weight>0
+      g.position.lerp(centerView,weight)
+      if(weight)g.quaternion.premultiply(new T.Quaternion().setFromEuler(rotation))
+      g.scale.setScalar(normal*(1-zoom)+enlarged*weight)
     })
-    tiles.hidden=t<.985
+    tiles.hidden=t<.985||focused>=0||zoom>0
+    back.hidden=focused<0
     const text=mode==='explode'?Math.round(t*100)+'%':Math.round(angle)+'°'
     one('#percent').textContent=text
     slider.setAttribute('aria-valuetext',text)
@@ -351,17 +367,20 @@ function buildServo(T,tiles,slider,inspect,current){
     draw()
   }).observe(canvas)
   const ray=new T.Raycaster()
-  function hit(e){
+  function hit(e,select=false){
+    if(focused>=0)return
     const rect=canvas.getBoundingClientRect()
     ray.setFromCamera(new T.Vector2((e.clientX-rect.left)*2/w-1,1-(e.clientY-rect.top)*2/h),camera)
     const item=ray.intersectObjects(pieces,true).find(hit=>hit.object.visible&&hit.object.material.opacity>.2)
     if(!item)return
     let obj=item.object
     while(obj.parent!==scene)obj=obj.parent
-    if(obj.userData.part!==current())inspect(obj.userData.part)
+    const part=obj.userData.part
+    if(part!==current())inspect(part)
+    if(select)focusPart(part)
   }
   canvas.onpointerdown=e=>{
-    drag={x:e.clientX,y:e.clientY,yaw,pitch}
+    drag={x:e.clientX,y:e.clientY,yaw,pitch,rx:rotation.x,ry:rotation.y}
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove=e=>{
@@ -369,20 +388,27 @@ function buildServo(T,tiles,slider,inspect,current){
       if(e.pointerType==='mouse')hit(e)
       return
     }
+    if(focused>=0){
+      rotation.set(drag.rx+(e.clientY-drag.y)*.009,drag.ry+(e.clientX-drag.x)*.009,0)
+      draw()
+      return
+    }
     yaw=drag.yaw+(e.clientX-drag.x)*.009
     pitch=drag.pitch+(e.clientY-drag.y)*.009
     draw()
   }
   canvas.onpointerup=e=>{
-    if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)hit(e)
+    if(drag&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)hit(e,true)
     drag=null
   }
   canvas.onlostpointercapture=()=>{drag=null}
   canvas.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return
     e.preventDefault()
-    yaw+=(e.key==='ArrowRight')*.15-(e.key==='ArrowLeft')*.15
-    pitch+=(e.key==='ArrowUp')*.15-(e.key==='ArrowDown')*.15
+    const dx=(e.key==='ArrowRight')*.15-(e.key==='ArrowLeft')*.15
+    const dy=(e.key==='ArrowUp')*.15-(e.key==='ArrowDown')*.15
+    if(focused>=0){rotation.y+=dx;rotation.x+=dy}
+    else{yaw+=dx;pitch+=dy}
     draw()
   }
   const sweep=one('#sweep')
@@ -412,7 +438,18 @@ function buildServo(T,tiles,slider,inspect,current){
   new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting&&running)stop()
   }).observe(canvas)
-  function configure(next){
+  function focusPart(index){
+    if(tiles.contains(document.activeElement))canvas.focus({preventScroll:true})
+    configure('explode',index)
+  }
+  back.onclick=()=>configure('explode')
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&focused>=0)back.click()
+  })
+  function configure(next,index=-1){
+    const previous=weights.slice()
+    focused=index
+    rotation.set(0,0,0)
     stop()
     sweep.hidden=next==='explode'
     mode=next
@@ -424,11 +461,15 @@ function buildServo(T,tiles,slider,inspect,current){
     slider.value=explode?t*100:angle
     transparency(xray)
     const initial=t,initialPitch=pitch,initialYaw=yaw,start=performance.now()
-    const duration=explode?2150:t>0?1400:400
+    const teardown=explode?(index>=0?1050:2150)*(1-t):t>0?1400:400
+    const duration=Math.max(1,teardown+(index>=0?520:previous.some(Boolean)?350:0))
     const savedAngle=angle
     function step(now){
       const k=calm.matches?1:Math.min(1,(now-start)/duration)
-      t=mix(initial,explode?1:0,k)
+      const progress=teardown?Math.min(1,k*duration/teardown):1
+      t=mix(initial,explode?1:0,progress)
+      const focusTime=index>=0?smooth(k,teardown/duration,1):smooth(k,0,Math.min(1,350/duration))
+      weights.forEach((_,i)=>weights[i]=mix(previous[i],i===index?1:0,focusTime))
       const turn=smooth(k,0,.84)
       pitch=mix(initialPitch,xray?1.04:.48,turn)
       yaw=mix(initialYaw,xray?-.26:-.55,turn)
@@ -439,11 +480,13 @@ function buildServo(T,tiles,slider,inspect,current){
       draw()
       if(k<1)animation=requestAnimationFrame(step)
     }
-    inspect(xray?4:3)
+    if(index<0)inspect(xray?4:3)
     step(start)
   }
   slider.oninput=()=>{
     stop()
+    focused=-1
+    weights.fill(0)
     if(mode==='explode')t=Number(slider.value)/100
     else{
       t=0
@@ -453,6 +496,6 @@ function buildServo(T,tiles,slider,inspect,current){
   }
   for(const id of ['explode','operate','xray'])one('#'+id).onclick=()=>configure(id)
   one('#reset').onclick=()=>{angle=0;configure('operate')}
-  return draw
+  return {draw,focusPart}
 }
 servoInspector()

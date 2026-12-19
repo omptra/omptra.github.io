@@ -62,7 +62,7 @@
 <button id="operate" aria-pressed="true">Operate</button>
 <button id="xray" aria-pressed="false">X-Ray</button>
 <button id="reset" aria-label="Reset view" title="Reset view">↺</button></div>
-<div class="board"><canvas id="servo" tabindex="0" aria-label="Interactive MG996R servo. Drag or use arrow keys to rotate."></canvas><div class="parts" hidden></div></div>
+<div class="board"><canvas id="servo" tabindex="0" aria-label="Interactive MG996R servo. Drag or use arrow keys to rotate."></canvas><div class="parts" hidden></div><button id="allParts" hidden>← All parts</button></div>
 <div class="sliderLabel"><label for="split">Output angle</label><button id="sweep" aria-pressed="false">▶ Sweep</button><output id="percent" for="split">0°</output></div>
 <input type="range" id="split" min="-60" max="60" value="0">
 <div id="readout"></div>
@@ -73,7 +73,7 @@
 <div aria-live="polite"><h3 id="partName"></h3><p id="purpose"></p><dl id="specs"></dl></div>
 <a href="https://towerpro.com.tw/product/mg996r/" target="_blank" rel="noopener">TowerPro specifications ↗</a>
 </div></div>
-<p id="hint">Drag to rotate. Hover or tap to inspect. Use X-Ray to watch the gears move, or Explode to separate the parts. Internal geometry, ratios and motion are illustrative.</p>
+<p id="hint">Drag to rotate. Hover to preview. Select a part to separate and enlarge it. Use X-Ray to watch the gears move, or Explode to separate the parts. Internal geometry, ratios and motion are illustrative.</p>
 <div class="toolkit"><h3>Hardware</h3><p>Arduino, microcontrollers, PWM servo control</p><h3>Software</h3><p>Python, C++, JavaScript, ROS, Docker</p><h3>AI systems</h3><p>LangChain, local language models, visual search, Neo4j</p></div></section>
 <section id="credentials"><small>04 / Records</small><h2>Credentials</h2>
 <a href="https://www.linkedin.com/in/omptra/details/certifications/">AWS Artificial Intelligence Practitioner Learning Plan <em>AWS · Sep 2026 ↗</em></a>
