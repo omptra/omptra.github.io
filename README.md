@@ -1,25 +1,11 @@
-# omptra.github.io
+# Om Patra — Robotics & AI
 
-My personal portfolio as a 3rd year Robotics & AI student. This site combines modern web aesthetics with a high-tech "cybernetic" theme.
+Static portfolio for https://omptra.github.io. Open index.html directly or run
+`python -m http.server 8000` in this directory. No build step is required.
 
-🔗 **Live:** [omptra.github.io](https://omptra.github.io)
+The arm is a procedural Three.js illustration, with a static WebP fallback. Scrolling drives a two-link inverse kinematics solve, closes the gripper and lifts the projects section.
+Drag left or right, or use the camera arrows and wireframe toggle with the keyboard. Reduced
+motion disables pointer tracking and scroll animation. The downloadable CV is a separate PDF.
 
-## Tech Stack
-
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla)
-- **Animations:** [GSAP](https://greensock.com/gsap/) (ScrollTrigger, ScrollTo, Custom Sequences)
-- **Interactions:** [Vanilla Tilt](https://micku7zu.github.io/vanilla-tilt.js/)
-- **Visuals:** Font Awesome, Google Fonts (Fraunces & Inter)
-
-## Features
-
-- 🛡️ **Cybernetic Scanner:** A high-tech HUD-style landing animation on boot.
-- 🌫️ **Glassmorphism:** Modern UI with blurred backgrounds and animated glows.
-- ⌨️ **Terminal Effects:** Typewriter animations on section headings.
-- 🖱️ **Custom Cursor:** Interactive dual-layered cursor for desktop.
-- 📱 **Fully Responsive:** Optimized for all screen sizes (mobile, tablet, desktop).
-- 🔄 **GSAP Reveal:** Smooth scroll-triggered section transitions.
-
-## License
-
-© 2026 Om Patra
+Three.js and Space Grotesk are hosted locally. See assets/THREE-LICENSE and
+assets/OFL.txt. The FrameSearch preview comes from omptra/FrameSearch.
