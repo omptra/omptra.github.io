@@ -24,9 +24,7 @@ figure canvas{position:relative;width:100%;height:100%;cursor:grab;touch-action:
 figure canvas:active{cursor:grabbing}
 .intro,.controls{position:absolute;bottom:16%;left:3.5%}
 small,output,code,#wire{font:12px monospace;letter-spacing:1px;text-transform:uppercase}
-.intro small:before{content:"";display:inline-block;background:var(--orange);width:10px;height:10px;margin-right:9px}
-.intro h2{font:650 clamp(32px,3.25vw,68px)/.99 Space;letter-spacing:-.065em;margin:18px 0}
-.intro p{margin:0;color:inherit;font-size:16px}
+.intro h2{font:650 clamp(28px,3.15vw,62px)/1.03 Space;letter-spacing:-.055em;margin:0;text-transform:none;max-width:7em;text-wrap:balance}
 .controls{left:auto;right:3.5%;text-align:right}
 .controls div{gap:15px;margin:17px 0}
 .controls div button{border:1px solid;border-radius:50%;width:44px;height:44px;font-size:24px}
@@ -143,11 +141,9 @@ h2{font-size:clamp(50px,8vw,132px)}
 .blueprint,.notes{padding:4vw;min-height:390px}
 .blueprint{background:linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0b 1px,transparent 1px),#122e47;background-size:20px 20px}
 .blueprint svg{height:auto;margin:25px auto}
-.notes{color:#222;background:linear-gradient(90deg,#0004,transparent 8%),repeating-linear-gradient(#ebe5d4 0 27px,#cac8bd 27px 28px);display:flex;flex-direction:column;justify-content:space-between}
-.notes h3{font-size:clamp(33px,4vw,66px)}
-#about .notes p{font:clamp(18px,1.65vw,24px)/1.5 Space;letter-spacing:-.025em}
-.notes>div:not(.pager){transform-origin:left;animation:turn .45s ease}
-@keyframes turn{from{transform:perspective(700px) rotateY(-65deg);opacity:0}}
+.notes,.paper{color:#222;background:linear-gradient(90deg,#0004,transparent 8%),repeating-linear-gradient(#ebe5d4 0 27px,#cac8bd 27px 28px);display:flex;flex-direction:column;justify-content:space-between}
+.notes h3,.paper h3{font-size:clamp(33px,4vw,66px)}
+#about .notes p,#about .paper p{font:clamp(18px,1.65vw,24px)/1.5 Space;letter-spacing:-.025em}
 #split{width:100%;accent-color:var(--orange);cursor:ew-resize}
 #credentials details{border:2px solid #080808;box-shadow:inset 0 1px 1px #ffffff42;background:linear-gradient(#383b40,#181a1d)}
 summary{cursor:pointer;padding:24px 4%;font-size:clamp(16px,2vw,32px);list-style:none}
@@ -156,10 +152,6 @@ details[open] summary:after{content:"−"}
 #credentials a{background:#0d0f11;padding:25px 4%;font-size:18px;animation:pull .32s}
 @keyframes pull{from{transform:perspective(500px) rotateX(60deg);opacity:.15}}
 footer{color:white;background:linear-gradient(#040606b0,#0b0c0e65),url(assets/fab.webp) center/cover}
-.terminal{background:repeating-linear-gradient(#080e0e 0 3px,#0d1514 3px 4px);padding:4vw;border:10px ridge #383a3b;color:#8efeb8;font:16px monospace;box-shadow:0 20px 48px #000}
-.terminal form{display:flex;align-items:center;gap:8px}
-.terminal input{flex:1;min-width:0;color:inherit;border:0;background:transparent;font:inherit}
-pre{white-space:pre-wrap;min-height:48px}
 .buttons{margin-top:32px;font-size:18px}
 @media(max-width:1000px){nav{display:none}}
 @media(max-width:760px){
@@ -172,7 +164,6 @@ section:not(.hero),footer{padding:60px 5vw 92px}
 .blueprint,.notes{min-height:0;padding:24px}
 .blueprint svg{height:150px;margin:10px auto}
 .notes{min-height:365px}
-.terminal{font-size:12px}
 .buttons{gap:15px}
 .stage{background-position:40% center}
 }
@@ -260,3 +251,26 @@ section.panel{padding-top:5vw}
 #sweep:hover{color:#111}
 .modes button:not([aria-pressed=true]):hover{background:#373630;color:#fff}
 #allParts{position:absolute;top:10px;left:10px;background:#171b1f;border:1px solid #ffffff55;padding:8px 12px;font:13px monospace;color:#ffd387}
+
+.rigged .title{opacity:0}
+.book{position:relative;perspective:1800px}
+.leaf{position:absolute;inset:0 0 0 50%;transform-style:preserve-3d;transform-origin:left center;pointer-events:none;z-index:2}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;padding:4vw;box-shadow:0 8px 24px #0005}
+.leaf .blueprint{transform:rotateY(180deg)}
+.paper:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 20%,#fff3 85%,#0001)}
+#contact{min-height:80svh;display:flex;flex-direction:column;justify-content:center;background-image:linear-gradient(#050709bb,#05070988),url(assets/fab.webp)}
+#contact h2{font-size:14.7vw;line-height:1.12;letter-spacing:-.03em;margin:4vw 0 2vw}
+#contact h2 span{color:var(--orange)}
+#contact .buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+#contact .buttons a{border-block:1px solid #fff7;padding:24px 0;font-size:clamp(22px,2.5vw,42px);font-weight:600}
+#contact .buttons a:hover{color:var(--orange);border-color:currentColor}
+@media(max-width:760px){
+  .book{overflow:clip}
+  .leaf{inset:224px 0 0}
+  .leaf>div{padding:24px}
+  .leaf .blueprint{visibility:hidden}
+  .book .blueprint{height:224px}
+  .intro h2{font-size:min(5.95vw,4svh);max-width:6.8em}
+  #contact .buttons{display:block}
+  #contact .buttons a{display:block;border-top:0;padding:18px 0}
+}

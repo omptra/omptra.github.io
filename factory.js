@@ -58,7 +58,31 @@ function pages(container,nodes,change){
   all(container+' button').forEach((button,n)=>button.onclick=()=>show(n?1:-1))
   show(0)
 }
-pages('.pager',all('.notes>div:not(.pager)'))
+const notes=all('.notes>div:not(.pager)')
+pages('.pager',notes,(index,step)=>{
+  const book=one('.book')
+  book.querySelector('.leaf')?.remove()
+  if(!step||calm.matches)return
+
+  // Turn an independent two-sided sheet so the controls never move.
+  const sheet=document.createElement('div')
+  sheet.className='leaf'
+  sheet.setAttribute('aria-hidden','true')
+  const front=document.createElement('div')
+  front.className='paper'
+  const page=notes[step>0?(index+notes.length-1)%notes.length:index].cloneNode(true)
+  page.hidden=false
+  front.append(page)
+  const back=one('.blueprint').cloneNode(true)
+  sheet.append(front,back)
+  book.append(sheet)
+  const turn=sheet.animate([
+    {transform:'rotateY(0deg)'},
+    {transform:'rotateY(-86deg) rotateX(2deg)',offset:.48},
+    {transform:'rotateY(-180deg)'}
+  ],{duration:790,easing:'cubic-bezier(.42,.03,.25,1)',direction:step>0?'normal':'reverse'})
+  turn.onfinish=()=>sheet.remove()
+})
 all('#credentials a').forEach((link,index)=>{
   const drawer=document.createElement('details')
   const label=document.createElement('summary')
@@ -67,26 +91,6 @@ all('#credentials a').forEach((link,index)=>{
   link.replaceWith(drawer)
   drawer.append(label,link)
 })
-one('.terminal form').onsubmit=e=>{
-  e.preventDefault()
-  const input=one('#command')
-  const cmd=input.value.toLowerCase().trim()
-  const targets={work:'#projects',notes:'#about',skills:'#skills',files:'#credentials',home:'#home'}
-  const actions={github:'.buttons a:nth-child(2)',linkedin:'.buttons a:first-child',cv:'.buttons a:last-child'}
-  let reply='Unknown command. Try help.'
-  if(cmd==='help')reply='work  notes  skills  files  home\ngithub  linkedin  cv  clear'
-  else if(cmd==='clear')reply=''
-  else if(Object.hasOwn(targets,cmd)){
-    one(targets[cmd]).scrollIntoView()
-    reply='Opening '+cmd
-  }else if(Object.hasOwn(actions,cmd)){
-    one(actions[cmd]).click()
-    reply='Opening '+cmd
-  }
-  one('.terminal pre').textContent=reply
-  input.value=''
-}
-
 function setupExhibits(T,replica,env){
   const paint=(color,metalness=.6)=>new T.MeshStandardMaterial({color,metalness,roughness:.28})
   const steel=paint(0xb1bec5),black=paint(0x252831),copper=paint(0xf16822)

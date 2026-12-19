@@ -1,3 +1,50 @@
+// Separate camera keeps the lettering behind the moving gripper at every angle.
+function buildName(T,renderer){
+  const scene=new T.Scene()
+  const camera=new T.PerspectiveCamera(40,1,.1,5000)
+  const name=new T.Group()
+  scene.add(name)
+  const front=new T.MeshBasicMaterial({color:0xf5f3ec,transparent:true})
+  const sides=new T.MeshStandardMaterial({color:0x87919b,metalness:.44,roughness:.34,transparent:true})
+  const rim=new T.DirectionalLight(0xffc68a,2.5)
+  rim.position.set(-3,-4,2)
+  scene.add(rim,new T.HemisphereLight(0xc7dfff,0x7485a0,1.4))
+  let cursor=0
+  for(const letter of 'OM PATRA'){
+    if(letter===' '){cursor+=245;continue}
+    const path=new T.ShapePath()
+    for(const [op,...points] of nameOutlines[letter])path[op](...points)
+    const geometry=new T.ExtrudeGeometry(path.toShapes(false),{
+      depth:72,bevelEnabled:true,bevelSize:3,bevelThickness:3,bevelSegments:2,curveSegments:16
+    })
+    geometry.computeBoundingBox()
+    const bounds=geometry.boundingBox
+    const advance=bounds.max.x-bounds.min.x+38
+    geometry.translate(cursor-bounds.min.x,-344,-75)
+    const glyph=new T.Mesh(geometry,[front,sides])
+    name.add(glyph)
+    cursor+=advance
+  }
+  const width=cursor-38
+  name.children.forEach(glyph=>glyph.position.x-=width/2)
+  renderer.autoClear=false
+  return (w,h,progress)=>{
+    renderer.clear()
+    const travel=T.MathUtils.smoothstep(progress,0,.57)
+    if(travel===1)return
+    camera.aspect=w/h
+    camera.position.z=h/(2*Math.tan(Math.PI/9))
+    camera.far=camera.position.z*6
+    camera.updateProjectionMatrix()
+    const height=Math.min(.435*h,.33*w)
+    name.scale.set(.95*w/width,height/718,height/710)
+    name.rotation.set(.055+travel*.94,-.32*travel,.04*travel)
+    name.position.set(-w*.11*travel,h*.38-height*.5+h*.24*travel,-h*.82*travel)
+    front.opacity=sides.opacity=1-T.MathUtils.smoothstep(progress,.04,.57)
+    renderer.render(scene,camera)
+  }
+}
+
 // Stylized arm, with independent base and shoulder motion.
 function buildArm(T) {
   const canvas = document.querySelector('canvas')
@@ -117,7 +164,7 @@ function buildArm(T) {
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const stage=document.querySelector('.stage')
-  const title=document.querySelector('.title')
+  const drawName=buildName(T,renderer)
   const controls=document.querySelector('.controls')
   const views=[0,1.47,-1.13]
   let view=0,angle=0,tilt=0,frame,start,progress=0
@@ -191,6 +238,8 @@ function buildArm(T) {
     handle.visible=progress>.05
     handle.position.set(-1.48,gripY-(1-align)*5,0)
     lamp.color.setHex(closed>.93?0x63ff9a:0xffad21)
+    drawName(width,height,progress)
+    renderer.clearDepth()
     renderer.render(scene,camera)
     frame=Math.abs(target-spin)+Math.abs(tilt-lean)>.001 ? requestAnimationFrame(draw):0
   }
@@ -257,8 +306,6 @@ function buildArm(T) {
     // At the end of travel the section meets its normal document position.
     const shift=range?y-range+(panel-.38)*height:0
     projects.firstElementChild.style.transform=progress<1 && range?'translateY('+shift+'px)':''
-    title.style.transform='translateY('+(-20*align)+'%)'
-    title.style.opacity=1-align*.92
     stage.style.setProperty('--fade',1-align)
     stage.classList.toggle('working',progress>.12)
     if((progress>=.46)!==stage.classList.contains('gripped'))tick(145)
